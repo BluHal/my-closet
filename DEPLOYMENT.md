@@ -2,15 +2,17 @@
 
 - Repository: <https://github.com/BluHal/my-closet> (private)
 - Vercel project: `my-closet`, in the `bluhals-projects` workspace
-- Landing page: <https://my-closet-one-rust.vercel.app/>
-- Wardrobe: <https://my-closet-one-rust.vercel.app/app/index.html>
-- Custom domain: `blue-hal.com` — attached and ownership-verified; DNS activation pending
+- Landing page: <https://blue-hal.com/>
+- Wardrobe: <https://blue-hal.com/app/index.html>
+- Custom domain: `blue-hal.com` — attached, ownership-verified, and valid in Vercel
+- Fallback deployment: <https://my-closet-one-rust.vercel.app/>
 - Production branch: `main`
 - Application root: `landing`
 - Runtime for builds: Node.js 24.x
 - No environment variables or API keys required
 
-The GitHub repository is connected to Vercel. Future pushes to `main` are eligible
+The GitHub repository is connected to Vercel. Automatic production deployment
+from a subsequent push to `main` was verified. Future pushes are eligible
 for production deployment. Check the Vercel deployment result before assuming a
 new version is live. Build settings are in `landing/vercel.json`; the root directory
 and Node version are project settings.
@@ -26,9 +28,10 @@ IPv4 addresses on 15 November 2026:
 | A | `@` | `64.29.17.1` | DNS only | Auto |
 
 Leave other records unchanged. There is no need to change the nameservers.
-After adding these records, confirm Vercel's domain configuration is valid and
-verify that both <https://blue-hal.com/> and
-<https://blue-hal.com/app/index.html> load with a valid HTTPS certificate.
+The domain is currently proxied through Cloudflare. Public DNS therefore returns
+Cloudflare edge addresses rather than the origin addresses above. Vercel reports
+`misconfigured: false`, and both <https://blue-hal.com/> and
+<https://blue-hal.com/app/index.html> return HTTP 200 with a valid certificate.
 These addresses are project recommendations at the time of setup; consult Vercel
 before changing them in the future.
 
@@ -48,5 +51,11 @@ The service worker is served with `Cache-Control: no-cache, no-store,
 must-revalidate`. Local unit tests, lint, and the production build passed before
 pushing. Full browser regression results are in `landing/AUDIT.md`.
 
-The custom domain's public DNS/HTTPS and browser rendering must be checked after
-DNS activation; attaching a domain alone does not establish that it is live.
+The custom domain's records were confirmed through Cloudflare and Google public
+DNS resolvers. Its landing page and wardrobe both returned HTTP 200 with TLS
+verification enabled when routed to the observed Cloudflare edge address.
+The deployed landing page and 16-piece sample wardrobe were also checked in the
+browser using the Vercel fallback address. The checking computer retained a
+negative DNS cache for the newly activated domain at that moment, so direct
+browser verification of the custom hostname was initially unavailable. DNS
+cache refresh can take a few minutes after a new record is created.

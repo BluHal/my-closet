@@ -7,11 +7,9 @@ recognition run on your device.
 The project includes a public landing page and an installable wardrobe app.
 No account, API key, or paid AI service is required to use it.
 
-**Live deployment:** [Open My Closet](https://my-closet-one-rust.vercel.app/) ·
-[Open the wardrobe](https://my-closet-one-rust.vercel.app/app/index.html)
-
-The custom domain `blue-hal.com` is attached to the deployment; its DNS activation
-is being completed. See [deployment details](DEPLOYMENT.md).
+**Live site:** [blue-hal.com](https://blue-hal.com/) ·
+[Open your wardrobe](https://blue-hal.com/app/index.html) ·
+[Deployment details](DEPLOYMENT.md)
 
 ## Features
 
@@ -87,11 +85,12 @@ Keep both the landing page and `app/index.html` entry points; this is a multipag
 build with hash-based navigation inside the wardrobe. Do not add a catch-all
 rewrite that serves the landing page for every request.
 
-The requested production domain is **blue-hal.com**. Add it to the Vercel project
-and apply the exact DNS records Vercel supplies at the domain's DNS provider.
-Vercel must confirm the domain and HTTPS certificate before it is ready to use.
-Use one canonical hostname so browser-local wardrobes do not become split across
-separate origins. DNS activation and the live URL are recorded after deployment.
+The production domain is **blue-hal.com**. It is attached to the Vercel project,
+with Cloudflare providing DNS and proxying. Vercel reports a valid configuration;
+the landing page and wardrobe respond over HTTPS with a valid certificate.
+Use this hostname consistently so browser-local wardrobes do not become split
+across separate origins. Exact DNS recommendations and verification details are
+in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 For CLI deployments, run `npx vercel` from `landing/` after signing in and selecting
 the correct account/project. Production deployments use `npx vercel --prod`.
