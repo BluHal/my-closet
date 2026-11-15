@@ -7,6 +7,12 @@ recognition run on your device.
 The project includes a public landing page and an installable wardrobe app.
 No account, API key, or paid AI service is required to use it.
 
+**Live deployment:** [Open My Closet](https://my-closet-one-rust.vercel.app/) ·
+[Open the wardrobe](https://my-closet-one-rust.vercel.app/app/index.html)
+
+The custom domain `blue-hal.com` is attached to the deployment; its DNS activation
+is being completed. See [deployment details](DEPLOYMENT.md).
+
 ## Features
 
 - Browse clothing racks and shelves; search, sort, tag, and organize custom sections.
