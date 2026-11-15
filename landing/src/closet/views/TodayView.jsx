@@ -1,0 +1,15 @@
+import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { DateField, ErrorMessage, PieceList, useAction } from '../components/Common.jsx';
+import { localDay, money, wearStats } from '../domain.js';
+
+export default function TodayView({ data, onOpen, startSelection, removeWears }) {
+  const [date, setDate] = useState(localDay()), [period, setPeriod] = useState('month');
+  const { run, error } = useAction();
+  const entries = data.wears.filter(wear => wear.date === date);
+  const items = entries.map(wear => data.pieces.find(item => item.id === wear.pieceId)).filter(Boolean);
+  const rotation = useMemo(() => data.pieces.filter(item => !item.draft && (!data.preferences.hideSamples || !item.sample)).map(item => ({ item, stats: wearStats(item.id, data.wears, period) })).sort((a, b) => b.stats.count - a.stats.count), [data, period]);
+  const total = rotation.reduce((sum, entry) => sum + entry.stats.count, 0);
+  const logged = rotation.filter(entry => entry.stats.count > 0).length;
+  return <div className="ca-journal"><div className="ca-view-tools"><DateField value={date} onChange={setDate}/><button className="ca-primary-button" onClick={() => startSelection('wear', [], { date, returnTo: 'today' })}><Plus size={18}/>Add pieces</button></div><div className="ca-journal-page"><div className="ca-journal-heading"><h2>{date === localDay() ? 'What you wore today.' : 'What you wore.'}</h2><span>{items.length} {items.length === 1 ? 'piece' : 'pieces'}</span></div><PieceList items={items} onOpen={onOpen} onRemove={id => run(() => removeWears(entries.filter(entry => entry.pieceId === id)))} empty="Choose the pieces you wore. You can log one, a whole look, or come back later."/></div><ErrorMessage>{error}</ErrorMessage><div className="ca-rotation-heading"><h2>Your rotation.</h2><label><span className="ca-sr-only">Statistics period</span><select aria-label="Statistics period" value={period} onChange={event => setPeriod(event.target.value)}><option value="month">Last 30 days</option><option value="year">Last year</option><option value="all">All logged days</option></select></label></div><p className="ca-muted">{total} logged {total === 1 ? 'wear' : 'wears'} across {logged} {logged === 1 ? 'piece' : 'pieces'}. Based on the days you’ve logged.</p><div className="ca-rotation-list">{rotation.filter(entry => entry.stats.count).slice(0, 8).map(({ item, stats }) => <button key={item.id} onClick={() => onOpen(item.id)}><span>{item.name}</span><span>{stats.count} {stats.count === 1 ? 'day' : 'days'}{item.price != null ? ` · ${money(item.price / wearStats(item.id, data.wears).count, data.preferences.currency)} / logged wear` : ''}</span></button>)}</div><details className="ca-quiet-details"><summary>Not logged in this period · {rotation.length - logged}</summary><PieceList items={rotation.filter(entry => !entry.stats.count && !entry.item.archived).map(entry => entry.item)} onOpen={onOpen} empty="Everything currently in your wardrobe has a log in this period."/></details></div>;
+}

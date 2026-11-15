@@ -1,0 +1,115 @@
+/* One consistent furniture scene, with sliding front panels. */
+.scene-cabinet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.scene-cabinet .furniture-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.hero-figure {
+  width: min(100%, 610px);
+  max-width: none;
+  margin-top: 30px;
+}
+.scene-cabinet.hero-cabinet {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0;
+}
+.sliding-track {
+  position: absolute;
+  top: 5.4%;
+  bottom: 12.4%;
+  left: 5.8%;
+  right: 5.8%;
+  overflow: hidden;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 2px;
+}
+.sliding-track::before,
+.sliding-track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(#4e402d, #c0a878 45%, #5b4933);
+  z-index: 4;
+}
+.sliding-track::before { top: 0; }
+.sliding-track::after { bottom: 0; }
+.sliding-track .door {
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  border-radius: 1px;
+  transform: none;
+  transform-origin: center;
+  background:
+    repeating-linear-gradient(91deg, transparent 0 19px, #6e35220b 20px, transparent 21px 49px),
+    linear-gradient(100deg, #ffffff0e, #70351e0c),
+    #db8b72;
+  box-shadow: inset 0 1px 0 #ffcfad77, inset -2px 0 2px #8b4d3644;
+  backface-visibility: visible;
+}
+.sliding-track .door-left { left: 0; right: auto; z-index: 2; }
+.sliding-track .door-right { right: 0; left: auto; z-index: 1; }
+.sliding-track .door-panel {
+  inset: 6% 8%;
+  border-radius: 2px;
+  border-color: #aa61491f;
+  box-shadow: inset 1px 1px 2px #7c442611, 1px 0 0 #ffcda51c;
+}
+.sliding-track .door-knob {
+  top: 45%;
+  width: 10px;
+  height: 50px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #283c80, #5971bd 40%, #26366b);
+  box-shadow: 2px 3px 3px #6c422844, inset 1px 0 1px #9eb0eb66;
+}
+.sliding-track .door-left .door-knob { right: 10%; }
+.sliding-track .door-right .door-knob { left: 10%; }
+.scene-cabinet.preview-cabinet { padding: 0; aspect-ratio: 1; margin-top: 20px; }
+.preview-object { transform: rotate(1deg); }
+.scene-target {
+  position: absolute;
+  z-index: 2;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+}
+.scene-target:focus-visible { outline: 1px dashed var(--coral-edge); outline-offset: 1px; }
+.scene-target-jacket { left: 9%; top: 15%; width: 33%; height: 61%; }
+.scene-target-knit { left: 42%; top: 15%; width: 18%; height: 61%; }
+.scene-target-bag { left: 65%; top: 17%; width: 28%; height: 35%; }
+.scene-target-shoes { left: 66%; top: 70%; width: 25%; height: 17%; }
+.scene-piece-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.finish-rail {
+  inset: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.finish-rail > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (max-width: 799px) {
+  .hero-figure { width: min(100%, 510px); }
+}
+@media (max-width: 480px) {
+  .hero-figure { margin-top: 27px; }
+  .sliding-track .door-knob { width: 6px; height: 31px; }
+}

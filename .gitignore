@@ -1,0 +1,13 @@
+.DS_Store
+**/node_modules/
+**/dist/
+**/.vercel/
+**/test-results/
+**/playwright-report/
+**/.env
+**/.env.*
+!**/.env.example
+# Copied from installed packages by prepare:runtime.
+landing/public/runtime/
+# Keep local audit evidence on disk, outside version control.
+landing/audit/

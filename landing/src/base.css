@@ -1,0 +1,4 @@
+* { box-sizing: border-box; }
+html { margin: 0; background: #faf5e9; color: #493629; scrollbar-gutter: stable; }
+body { margin: 0; }
+.opening-closet { min-height: 100dvh; display: grid; place-items: center; font: 22px 'Newsreader', Georgia, serif; }
