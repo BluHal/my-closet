@@ -132,8 +132,9 @@ use a local simulated Supabase API, including a
 second isolated browser context for cross-device photo sync. SQL checks run the
 migration against embedded PostgreSQL and exercise account/photo isolation and
 conflict handling. Live Google sign-in and the initial authenticated wardrobe sync have been
-verified against the real Supabase project. Email delivery, a hosted deployment,
-and physical-device/photo-transfer testing still require separate verification.
+verified against the real Supabase project. The hosted production build and account screens were verified on Vercel, and the
+custom domain now has working DNS and HTTPS. Email delivery, hosted account
+login, and physical-device/photo-transfer testing still require separate verification.
 
 ## Google sign-in
 

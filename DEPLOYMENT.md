@@ -4,7 +4,7 @@
 - Vercel project: `my-closet`, in the `bluhals-projects` workspace
 - Landing page: <https://my-closet.blue-hal.com/>
 - Wardrobe: <https://my-closet.blue-hal.com/app/index.html>
-- Custom hostname: `my-closet.blue-hal.com` — attached and ownership-verified; DNS activation pending
+- Custom hostname: `my-closet.blue-hal.com` — active; DNS and HTTPS verified on 16 November 2026
 - Fallback deployment: <https://my-closet-one-rust.vercel.app/>
 - Production branch: `main`
 - Application root: `landing`
@@ -19,8 +19,8 @@ and Node version are project settings.
 
 ## Custom subdomain DNS
 
-Cloudflare manages the `blue-hal.com` zone. Vercel supplied this target for the
-My Closet project on 15 November 2026:
+Cloudflare manages the `blue-hal.com` zone. Vercel confirmed this target for the
+My Closet project on 16 November 2026. The record is installed:
 
 | Type | Name | Target | Proxy | TTL |
 | --- | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ during that setup (`216.198.79.1` and `64.29.17.1`, both named `@`) should also 
 removed from Cloudflare. Preserve every unrelated DNS record and the existing
 `furiscope.blue-hal.com` project. Nameserver changes are unnecessary.
 
-After the CNAME is created, verify Vercel's domain configuration and HTTPS for
-both the landing page and wardrobe. Use Vercel's current project-specific DNS
-recommendations for any future changes.
+Cloudflare and Google public DNS resolve the CNAME, and Vercel reports the
+domain correctly configured. The automatically renewing certificate is installed.
+Use Vercel's current project-specific DNS recommendations for any future changes.
 
 ## Data when changing addresses
 
@@ -53,4 +53,8 @@ must-revalidate`. Automatic redeployment after a GitHub push was verified.
 Local unit tests, lint, and the production build passed before pushing. Full
 browser regression results are in `landing/AUDIT.md`.
 
-The custom subdomain's DNS, HTTPS and rendering will be verified after activation.
+On 16 November 2026, authoritative DNS, Cloudflare DNS, and Google DNS returned
+the configured CNAME. Vercel reported `misconfigured: false`. HTTPS certificate
+validation and HTTP 200 responses were verified for the custom hostname's landing
+page and wardrobe entry point using its public DNS-resolved address. Local DNS
+caches can temporarily retain the earlier missing-record response.
