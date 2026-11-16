@@ -5,10 +5,11 @@ keep favorite outfits, and record what you wear. Background removal and photo
 recognition run on your device.
 
 The project includes a public landing page and an installable wardrobe app.
-No account, API key, or paid AI service is required to use it.
+Local use needs no account or paid AI service. Optional email/password accounts
+and private cloud sync use a Supabase Free project; see [cloud setup](landing/CLOUD_SETUP.md).
 
-**Live site:** [blue-hal.com](https://blue-hal.com/) ·
-[Open your wardrobe](https://blue-hal.com/app/index.html) ·
+**Production address:** [my-closet.blue-hal.com](https://my-closet.blue-hal.com/) ·
+[Open your wardrobe](https://my-closet.blue-hal.com/app/index.html) ·
 [Deployment details](DEPLOYMENT.md)
 
 ## Features
@@ -51,7 +52,9 @@ Those generated runtime copies are not committed.
 
 Your wardrobe is stored in **IndexedDB in the current browser, on the current
 website origin**. Photos are processed locally; they are not sent to an AI service.
-There is no cloud account, cloud backup, or synchronization between devices.
+When Supabase is configured, accounts sync wardrobe records and private compressed
+photos across devices. Full-size originals remain on the importing device. Without
+that configuration, the app stays local. See [cloud setup and limits](landing/CLOUD_SETUP.md).
 The site requests fonts from Google Fonts and downloads recognition model files
 from Hugging Face when recognition is first used.
 
@@ -78,16 +81,17 @@ Import this GitHub repository into Vercel with these project settings:
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Node.js | `24.x` |
-| Environment variables | None required |
+| Environment variables | None for local use; two public Supabase values for cloud sync |
 
 Deployment settings are in [`landing/vercel.json`](landing/vercel.json).
 Keep both the landing page and `app/index.html` entry points; this is a multipage
 build with hash-based navigation inside the wardrobe. Do not add a catch-all
 rewrite that serves the landing page for every request.
 
-The production domain is **blue-hal.com**. It is attached to the Vercel project,
-with Cloudflare providing DNS and proxying. Vercel reports a valid configuration;
-the landing page and wardrobe respond over HTTPS with a valid certificate.
+The production domain is **my-closet.blue-hal.com**. It is attached to the Vercel project,
+with Cloudflare managing the parent zone `blue-hal.com`. Configure the `my-closet`
+CNAME using the project-specific target in [DEPLOYMENT.md](DEPLOYMENT.md).
+DNS and HTTPS must be valid before using the new hostname.
 Use this hostname consistently so browser-local wardrobes do not become split
 across separate origins. Exact DNS recommendations and verification details are
 in [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -118,7 +122,8 @@ viewport sizes, offline routes, photo import and backups, outfit editing, wear
 logging, and real local cutout inference. Phone checks use Chromium emulation;
 physical iOS/Safari behavior requires separate testing.
 
-The audit baseline has **18 passing unit tests and 12 passing browser checks**.
+The current checks have **30 passing unit/SQL tests and 24 passing browser checks**
+(including eight account checks against a local simulated cloud).
 Lint and the production build pass. A maintained typecheck is not configured.
 See [`landing/AUDIT.md`](landing/AUDIT.md) for prioritized remaining concurrency,
 memory, and performance findings and verification limitations.

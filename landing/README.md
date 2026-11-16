@@ -68,8 +68,10 @@ results and limitations are recorded in the audit.
 ## Data and practical limits
 
 The wardrobe is stored in IndexedDB in this browser, on this origin. Existing
-version-one wardrobe data is migrated without clearing it. There is no account,
-cloud photo upload, cloud backup, or automatic sync between devices. Export a
+version-one wardrobe data is migrated without clearing it. Optional email/password
+accounts sync wardrobe records and compressed private photos using Supabase Free.
+See [CLOUD_SETUP.md](CLOUD_SETUP.md) for activation, privacy, and storage limits.
+Without that configuration, the app remains local. Export a
 backup before clearing browser storage or moving to another device. The browser
 can evict local storage; an installed app is not itself a backup.
 
@@ -108,3 +110,7 @@ search and sorting, outfit rules and a 600-piece fixture, version-one migration,
 concurrent writes, and ZIP roundtrip/merge/validation. Visual checks cover mobile
 and desktop layouts; one CC0 clothing photo exercises real model inference.
 That baseline is not the deferred photo-dataset stress test.
+
+Account checks: `npm run test:accounts` (or set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome`).
+These use a local simulated cloud; `npm test` also checks SQL access policies
+against embedded PostgreSQL. Live cloud activation remains a separate setup step.

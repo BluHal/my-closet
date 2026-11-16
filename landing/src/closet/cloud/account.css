@@ -1,0 +1,37 @@
+.ca-auth-main { width: min(100%, 460px); margin: 0 auto; padding: 52px 24px 40px; }
+.ca-auth-intro { margin-bottom: 30px; }
+.ca-auth-intro > svg { color: var(--ca-blue); margin-bottom: 20px; stroke-width: 1.4; }
+.ca-auth-intro h1 { font-size: clamp(32px, 7vw, 40px); line-height: 1.15; letter-spacing: -.05em; }
+.ca-auth-intro p { color: var(--ca-muted); margin-top: 14px; font-size: 18px; line-height: 1.5; }
+.ca-auth-back { display: flex; align-items: center; gap: 7px; color: var(--ca-muted); text-decoration: none; font-size: 16px; min-height: 44px; }
+.ca-auth-form { display: grid; gap: 20px; }
+.ca-auth-form > label { display: grid; gap: 7px; font-size: 17px; }
+.ca-auth-form input { width: 100%; min-width: 0; min-height: 48px; padding: 11px 13px; background: #fffcf5; border: 1px solid #c6b494; border-radius: 8px; }
+.ca-auth-form small { font-size: 14px; color: var(--ca-muted); }
+.ca-password-field { display: flex; align-items: center; position: relative; }
+.ca-password-field input { padding-right: 48px; }
+.ca-password-field button { position: absolute; right: 3px; }
+.ca-auth-form > .ca-text-button { justify-self: center; margin-top: -8px; }
+.ca-auth-switch { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; padding-top: 18px; margin-top: 24px !important; border-top: 1px solid #d6c5a8; font-size: 16px; }
+.ca-auth-switch button { color: var(--ca-blue); font-size: 16px !important; }
+.ca-auth-privacy { text-align: center; font-size: 14px; line-height: 1.5; color: var(--ca-muted); margin-top: 28px !important; }
+.ca-auth-message { display: flex; gap: 9px; align-items: start; color: var(--ca-blue); font-size: 16px; }
+.ca-account-identity { display: grid; gap: 4px; padding-block: 12px; overflow-wrap: anywhere; }
+.ca-account-identity small { color: var(--ca-muted); }
+.ca-account-status { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 8px 0 14px !important; }
+.ca-account-status svg { color: var(--ca-blue); }
+.closet-app .ca-account-button { border: 1px solid #cdbb9f; border-radius: 50%; background: #eee5d3; width: 38px; min-height: 38px; font: 500 18px 'Fraunces', Georgia, serif; }
+@media (min-width: 900px) { .ca-account-button { order: 5; margin-left: 4px; } }
+.ca-auth-setup-note { padding: 14px 16px; border: 1px solid #d6c5a8; border-radius: 8px; background: #f4ead6; font-size: 16px; line-height: 1.5; }
+.ca-auth-form input:disabled { opacity: .55; cursor: not-allowed; }
+.ca-account-entry { order: 5; }
+@media (max-width: 679px) {
+  .closet-app .ca-account-entry { width: 40px; min-height: 40px; padding: 8px; border-radius: 50%; }
+  .ca-account-entry > span { display: none; }
+}
+
+.ca-google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid #c6b494; border-radius: 8px; background: #fff; font-size: 17px; }
+.ca-google-button:disabled { opacity: .5; cursor: not-allowed; }
+.ca-auth-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--ca-muted); font-size: 15px; }
+.ca-auth-divider::before, .ca-auth-divider::after { content: ''; flex: 1; border-top: 1px solid #d6c5a8; }
+@media (hover: hover) { .ca-google-button:not(:disabled):hover { background: #fffcf5; border-color: #8b7659; } }

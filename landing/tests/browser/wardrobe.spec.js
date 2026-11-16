@@ -73,11 +73,26 @@ test('photo import, keeping a piece, and ZIP export/merge preserve the wardrobe'
   await expect(page.locator('.ca-page-heading').getByText('17 pieces', { exact: true })).toBeVisible();
 });
 
-test('landing page opens and links to the wardrobe', async ({ page }) => {
+test('landing page shows the complete closet and links to accounts', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Your whole wardrobe, finally in view.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close the doors' })).toHaveAttribute('aria-pressed', 'true');
+  if (testInfo.project.name === 'desktop') {
+    const image = await page.locator('.hero-figure .furniture-scene').boundingBox();
+    expect(image.y + image.height).toBeLessThanOrEqual(page.viewportSize().height - 16);
+    await page.setViewportSize({ width: 1425, height: 1024 });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Close the doors' })).toHaveAttribute('aria-pressed', 'true');
+    const tallerImage = await page.locator('.hero-figure .furniture-scene').boundingBox();
+    expect(tallerImage.y + tallerImage.height).toBeLessThanOrEqual(1008);
+  }
+  await page.screenshot({ path: testInfo.outputPath('landing-complete-closet.png') });
+  await expect(page.getByRole('link', { name: 'Find your favorites' })).toHaveAttribute('href', `${app}#sign-in`);
+  await expect(page.getByRole('link', { name: 'Step into your closet' })).toHaveAttribute('href', `${app}#sign-in`);
   await page.getByRole('link', { name: 'Open the closet' }).click();
-  await expect(page.getByRole('heading', { name: 'Your wardrobe.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'A closet of your own.' })).toBeVisible();
 });
 
 test('on-device cutout processing retains the original photo', async ({ page }) => {
@@ -105,4 +120,37 @@ test('on-device cutout processing retains the original photo', async ({ page }) 
   expect(photo).toMatchObject({ cutout: true, type: 'image/png', originalType: 'image/jpeg' });
   expect(photo.originalSize).toBeGreaterThan(0);
   expect(photo.size).toBeGreaterThan(0);
+});
+
+test('Today logs selected pieces and adapts its journal layout', async ({ page }, testInfo) => {
+  await page.goto(`${app}#today`);
+  await expect(page.getByRole('heading', { name: 'What you wore today.' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('today-empty.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Choose pieces', exact: true }).click();
+  await page.locator('[data-piece-id="sample-0"]').click();
+  await page.getByRole('button', { name: 'Log pieces', exact: true }).click();
+  const journal = page.getByRole('region', { name: 'Daily wear log' });
+  await expect(journal.getByText('1 piece', { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('today-logged.png'), fullPage: true });
+  await journal.getByRole('button', { name: 'Remove Cable knit' }).click();
+  await expect(journal.getByText('0 pieces', { exact: true })).toBeVisible();
+  await page.getByRole('status').getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(journal.getByText('1 piece', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('account creation stays discoverable while cloud setup is pending', async ({ page }) => {
+  await page.goto(app);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page).toHaveURL(/#sign-up$/);
+  await expect(page.getByRole('heading', { name: 'A closet of your own.' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Account setup isn’t finished yet.');
+  await expect(page.getByRole('button', { name: 'Create account', exact: true })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'A closet of your own.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to wardrobe' }).click();
+  await expect(page.getByRole('heading', { name: 'Your wardrobe.', exact: true })).toBeVisible();
+  await expect(page.locator('.ca-page-heading').getByText('16 pieces', { exact: true })).toBeVisible();
 });

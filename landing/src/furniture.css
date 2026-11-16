@@ -113,3 +113,34 @@
   .hero-figure { margin-top: 27px; }
   .sliding-track .door-knob { width: 6px; height: 31px; }
 }
+
+/* Fit the complete cabinet below the introduction on desktop, including its feet. */
+@media (min-width: 800px) {
+  .hero-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+    gap: 30px;
+    height: calc(100svh - 146px);
+    max-height: 1040px;
+  }
+  .hero-stage > .hero-heading { width: 100%; }
+  .hero-stage > .hero-figure {
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    max-height: 610px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 0;
+    align-self: start;
+  }
+}
+@media (min-width: 1800px) {
+  .hero-stage { height: calc(100svh - 168px); }
+}
+@media (min-width: 800px) and (max-height: 800px) {
+  .hero h1 { font-size: clamp(60px, 10svh, 80px); }
+  .hero-description { font-size: 20px; }
+  .hero-stage { gap: 24px; }
+}

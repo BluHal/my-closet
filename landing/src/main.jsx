@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './base.css';
 
 const Page = window.location.pathname.startsWith('/app')
-  ? lazy(() => import('./closet/ClosetApp.jsx'))
+  ? lazy(() => import('./closet/cloud/AccountApp.jsx'))
   : lazy(() => import('./App.jsx'));
 
 createRoot(document.getElementById('root')).render(<Suspense fallback={<div className="opening-closet" role="status">Opening your wardrobe…</div>}><Page/></Suspense>);

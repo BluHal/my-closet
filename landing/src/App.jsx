@@ -8,7 +8,7 @@ import './furniture.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const APP_URL = '/app/index.html';
+const APP_URL = '/app/index.html#sign-in';
 
 function Product({ type, className = '', label }) {
   return <span className={`product product-${type} ${className}`} role="img" aria-label={label || ({jacket:'Olive chore jacket on a wooden hanger',knit:'Ecru cable-knit sweater on a wooden hanger',bag:'Cognac leather tote',shoes:'A pair of off-white sneakers'})[type]} />;
@@ -59,8 +59,8 @@ function Hero({ motion }) {
     }
   });
   return <section className="hero" ref={scope} aria-labelledby="hero-title">
-    <div className="hero-heading"><h1 id="hero-title"><span className="headline-line"><span>Your whole wardrobe,</span></span><span className="headline-line"><span>finally in view.</span></span></h1><p className="hero-description">All the things you love wearing.<br className="mobile-break"/> A little space that's all yours.</p></div>
-    <div className="hero-figure"><Cabinet doors className="hero-cabinet"/></div>
+    <div className="hero-stage"><div className="hero-heading"><h1 id="hero-title"><span className="headline-line"><span>Your whole wardrobe,</span></span><span className="headline-line"><span>finally in view.</span></span></h1><p className="hero-description">All the things you love wearing.<br className="mobile-break"/> A little space that's all yours.</p></div>
+    <div className="hero-figure"><Cabinet doors className="hero-cabinet"/></div></div>
     <div className="hero-caption"><button className="door-control" type="button" onClick={toggle} aria-pressed={open}>{open?'Close the doors':'Look inside'}<Plus size={16} className={open?'turned':''}/></button><a className="scroll-cue" href="#how-it-works">Scroll to explore<ArrowDown size={16}/></a><span className="hero-side-note">Your clothes.<br/>Your space.</span></div>
   </section>;
 }
