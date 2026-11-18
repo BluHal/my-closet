@@ -76,9 +76,9 @@ backup before clearing browser storage or moving to another device. The browser
 can evict local storage; an installed app is not itself a backup.
 
 No paid API or API key is required. Background removal uses a bundled model of
-about 4.6 MB plus its runtime. Recognition uses the quantized
-`Xenova/clip-vit-base-patch32` model: about 155 MB of weights plus a separate
-runtime, downloaded on first use and cached by Transformers.js. Photos are
+about 4.6 MB plus its runtime. Recognition uses the quantized FashionCLIP image encoder (about 89 MB),
+downloaded on first use and cached in the browser. The two models share a runtime.
+Garment descriptions are encoded in advance. Photos are
 processed in a worker, one at a time. Once required resources are cached, they
 can be used offline. An uncached model still needs a connection. Cache eviction
 may require another download.

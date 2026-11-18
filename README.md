@@ -64,8 +64,8 @@ the new origin and restore that ZIP. Installing the PWA does not create a backup
 and browsers may evict local storage.
 
 Background removal uses the bundled U²-Net small model, approximately 4.6 MB plus
-its runtime. Recognition uses the quantized `Xenova/clip-vit-base-patch32` model,
-approximately 155 MB of weights downloaded on first use. An uncached model needs
+its runtime. Recognition uses the quantized FashionCLIP image encoder,
+approximately 89 MB of weights downloaded on first use. Garment descriptions are precomputed. An uncached model needs
 a connection; cached models can be used offline. Recognition and cutouts can be
 wrong, so originals are retained and suggestions remain editable.
 
@@ -154,7 +154,7 @@ design/                   Design references, screenshots, and CC0 test fixture
 ```
 
 React handles the UI, IndexedDB stores the wardrobe, Web Workers run inference and
-ZIP work, ONNX Runtime/Transformers.js provide local inference, and a generated
+ZIP work, ONNX Runtime provides local inference, and a generated
 service worker caches the application shell. GSAP powers landing-page animation.
 
 ## Licenses and model notices

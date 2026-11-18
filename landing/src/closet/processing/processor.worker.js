@@ -1,19 +1,12 @@
 import * as ort from 'onnxruntime-web/wasm';
+import { modelId, revision } from './garments.js';
+import { matchGarment } from './recognition.js';
+import garmentVectorsUrl from './garments.f32?url';
 
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = `${self.location.origin}/runtime/cutout/`;
 let cutoutSession;
 let classifier;
-const labels = [
-  ['a t-shirt', 'tops', 'T-shirt'], ['a button-up shirt', 'tops', 'Shirt'], ['a blouse', 'tops', 'Blouse'], ['a knitted sweater', 'tops', 'Knitwear'], ['a sleeveless top', 'tops', 'Sleeveless'],
-  ['a coat', 'outerwear', 'Coat'], ['a denim jacket', 'outerwear', 'Denim jacket'], ['a casual jacket', 'outerwear', 'Jacket'], ['a blazer', 'outerwear', 'Blazer'], ['a cardigan', 'outerwear', 'Cardigan'],
-  ['a pair of jeans', 'bottoms', 'Jeans'], ['a pair of trousers', 'bottoms', 'Trousers'], ['a skirt', 'bottoms', 'Skirt'], ['a pair of shorts', 'bottoms', 'Shorts'],
-  ['a dress', 'one-pieces', 'Dress'], ['a jumpsuit', 'one-pieces', 'Jumpsuit'],
-  ['a pair of sneakers', 'shoes', 'Sneakers'], ['a pair of boots', 'shoes', 'Boots'], ['a pair of sandals', 'shoes', 'Sandals'], ['a pair of loafers', 'shoes', 'Loafers'], ['a pair of high heels', 'shoes', 'Heels'],
-  ['a handbag or tote bag', 'bags', 'Bag'], ['a backpack', 'bags', 'Backpack'],
-  ['a belt', 'accessories', 'Belt'], ['a scarf', 'accessories', 'Scarf'], ['a hat', 'accessories', 'Hat'], ['jewelry', 'accessories', 'Jewelry'], ['sunglasses', 'accessories', 'Sunglasses'],
-  ['a person wearing several clothes', 'uncategorized', 'Clothing photo'], ['a table or chair', 'uncategorized', 'New piece'], ['a plate of food', 'uncategorized', 'New piece'], ['an outdoor landscape', 'uncategorized', 'New piece'],
-];
 function progress(id, phase, percent) { self.postMessage({ id, progress: { phase, percent } }); }
 async function bitmap(blob) {
   if (!self.OffscreenCanvas || !self.createImageBitmap) throw new Error('Photo processing is not supported by this browser. Keep the original photo or use a newer browser.');
@@ -61,9 +54,9 @@ async function removeBackground(blob, id) {
   const trimmed = new OffscreenCanvas(width, height); trimmed.getContext('2d').drawImage(output, x, y, width, height, 0, 0, width, height);
   return { blob: await trimmed.convertToBlob({ type: 'image/png' }), trimmed: true, crop: { x: x / output.width, y: y / output.height, width: width / output.width, height: height / output.height } };
 }
-async function dominantColor(blob) {
-  const image = await bitmap(blob); const canvas = new OffscreenCanvas(48, 48); const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(image, 0, 0, 48, 48); image.close();
+function dominantColor(image) {
+  const canvas = new OffscreenCanvas(48, 48); const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0, 48, 48);
   const data = ctx.getImageData(0, 0, 48, 48).data, counts = new Map();
   const colors = [['Black', [32, 31, 30]], ['White', [239, 237, 230]], ['Cream', [218, 208, 181]], ['Gray', [135, 135, 133]], ['Navy', [35, 48, 73]], ['Blue', [75, 111, 153]], ['Brown', [111, 75, 48]], ['Olive', [104, 112, 67]], ['Green', [59, 120, 75]], ['Rust', [159, 74, 43]], ['Red', [180, 46, 49]], ['Pink', [208, 140, 158]], ['Purple', [123, 83, 145]], ['Yellow', [216, 183, 61]], ['Orange', [220, 126, 49]]];
   for (let y = 8; y < 40; y++) for (let x = 8; x < 40; x++) {
@@ -73,33 +66,79 @@ async function dominantColor(blob) {
   }
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
-async function categorize(blob, id) {
-  progress(id, 'Loading recognition model · first download about 155 MB', 2);
-  if (!classifier) {
-    const { pipeline, env } = await import('@huggingface/transformers');
-    env.allowLocalModels = false;
-    env.backends.onnx.wasm.numThreads = 1;
-    env.backends.onnx.wasm.wasmPaths = `${self.location.origin}/runtime/recognition/`;
-    classifier = await pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', { device: 'wasm', dtype: 'q8', progress_callback: event => {
-      if (event.status === 'progress') progress(id, 'Downloading recognition model', Math.min(75, Math.round(event.progress * .75)));
-    } });
+const modelBytes = 89117653; // Exact size of the pinned, quantized vision encoder.
+async function downloadEncoder(url, id) {
+  const phase = 'Downloading recognition model · 89 MB';
+  progress(id, phase, 5);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Recognition model download failed. Check your connection and retry.');
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(modelBytes);
+  let offset = 0, lastPercent = 5;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > bytes.length) throw new Error('Unexpected recognition model size. Retry when online.');
+      bytes.set(value, offset);
+      offset += value.length;
+      const percent = 5 + Math.floor(49 * offset / bytes.length);
+      if (percent > lastPercent) progress(id, phase, percent);
+      lastPercent = percent;
+    }
+  } finally {
+    reader.releaseLock();
   }
+  if (offset !== bytes.length) throw new Error('Recognition model download was incomplete. Retry when online.');
+  return bytes;
+}
+
+async function loadClassifier(id) {
+  const url = `https://huggingface.co/${modelId}/resolve/${revision}/onnx/vision_model_quantized.onnx`;
+  const cache = await self.caches?.open('closet-recognition-models').catch(() => null);
+  const cached = await cache?.match(url).catch(() => null);
+  let bytes = await cached?.arrayBuffer().catch(() => null);
+  if (bytes?.byteLength !== modelBytes) {
+    bytes = await downloadEncoder(url, id);
+    // Storage limits can prevent caching even on a device that can run inference.
+    if (cache) await cache.put(url, new Response(bytes)).catch(() => {});
+  }
+  progress(id, 'Preparing recognition model', 55);
+  const vectors = await fetch(garmentVectorsUrl);
+  if (!vectors.ok) throw new Error('Recognition labels could not be loaded. Retry when online.');
+  const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  return { session, vectors: new Float32Array(await vectors.arrayBuffer()) };
+}
+
+async function categorize(blob, id) {
+  progress(id, 'Loading recognition model', 2);
+  classifier ??= await loadClassifier(id);
   progress(id, 'Recognizing this piece', 80);
-  const image = await bitmap(blob), preview = new OffscreenCanvas(512, 512), ctx = preview.getContext('2d');
-  ctx.fillStyle = '#f8f6f0'; ctx.fillRect(0, 0, 512, 512);
-  const factor = 470 / Math.max(image.width, image.height);
-  ctx.drawImage(image, (512 - image.width * factor) / 2, (512 - image.height * factor) / 2, image.width * factor, image.height * factor); image.close();
-  const url = URL.createObjectURL(await preview.convertToBlob({ type: 'image/jpeg', quality: .92 }));
-  let scores;
-  try { scores = await classifier(url, labels.map(label => label[0]), { hypothesis_template: 'a photo of {}' }); }
-  finally { URL.revokeObjectURL(url); }
-  const totals = new Map();
-  for (const score of scores) { const section = labels.find(label => label[0] === score.label)[1]; totals.set(section, (totals.get(section) || 0) + score.score); }
-  const ranked = [...totals].sort((a, b) => b[1] - a[1]);
-  const bestType = scores.find(score => labels.find(label => label[0] === score.label)[1] === ranked[0][0]);
-  const winner = labels.find(label => label[0] === bestType.label);
-  const needsReview = winner[1] === 'uncategorized' || ranked[0][1] < .45 || ranked[0][1] < ranked[1][1] * 1.35;
-  return { suggestion: { name: winner[2], section: needsReview ? 'uncategorized' : winner[1], tags: winner[1] === 'uncategorized' ? [] : [winner[2]], color: await dominantColor(blob), needsReview, score: scores[0].score } };
+  const image = await bitmap(blob);
+  const size = 224;
+  const preview = new OffscreenCanvas(size, size);
+  const ctx = preview.getContext('2d', { willReadFrequently: true });
+  let color;
+  try {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.imageSmoothingQuality = 'high';
+    const scale = size / Math.max(image.width, image.height);
+    const width = image.width * scale, height = image.height * scale;
+    ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    color = dominantColor(image);
+  } finally {
+    image.close();
+  }
+  const pixels = ctx.getImageData(0, 0, size, size).data;
+  const area = size * size, input = new Float32Array(area * 3);
+  // CLIP RGB normalization from the pinned image processor configuration.
+  const mean = [.48145466, .4578275, .40821073], std = [.26862954, .26130258, .27577711];
+  for (let channel = 0; channel < 3; channel++) {
+    for (let i = 0; i < area; i++) input[channel * area + i] = (pixels[4 * i + channel] / 255 - mean[channel]) / std[channel];
+  }
+  const { image_embeds } = await classifier.session.run({ pixel_values: new ort.Tensor('float32', input, [1, 3, size, size]) }, ['image_embeds']);
+  return { suggestion: { ...matchGarment(image_embeds.data, classifier.vectors), color } };
 }
 self.onmessage = async event => {
   const { id, task, blob } = event.data;

@@ -5,14 +5,19 @@ import { processPhoto, cancelProcessing } from './engine.js';
 
 export default function useProcessing(data, reload, hold = false) {
   const running = useRef(false), alive = useRef(true), paused = useRef(true);
+  const lastPhoto = useRef(null);
   const [progress, setProgress] = useState(null);
   paused.current = (data?.preferences.queuePaused ?? true) || hold;
   useEffect(() => { alive.current = true; return () => { alive.current = false; cancelProcessing(); }; }, []);
   useEffect(() => { if (paused.current) cancelProcessing(); }, [data?.preferences.queuePaused, hold]);
   useEffect(() => {
     if (!data || running.current || paused.current) return;
-    const next = data.jobs.filter(job => job.state === 'queued').sort((a, b) => (a.task === 'cutout' ? 0 : 1) - (b.task === 'cutout' ? 0 : 1) || a.createdAt - b.createdAt)[0];
-    if (!next) return;
+    const queued = data.jobs.filter(job => job.state === 'queued').sort((a, b) => a.createdAt - b.createdAt);
+    const first = queued.find(job => job.photoId === lastPhoto.current) || queued[0];
+    if (!first) return;
+    // Finish the oldest photo before starting background removal on later ones.
+    const next = queued.find(job => job.photoId === first.photoId && job.pieceId === first.pieceId && job.task === 'cutout') || first;
+    lastPhoto.current = next.photoId;
     running.current = true;
     (async () => {
       try {

@@ -154,3 +154,48 @@ test('account creation stays discoverable while cloud setup is pending', async (
   await expect(page.getByRole('heading', { name: 'Your wardrobe.', exact: true })).toBeVisible();
   await expect(page.locator('.ca-page-heading').getByText('16 pieces', { exact: true })).toBeVisible();
 });
+
+test('mobile camera centers the preview and shutter and saves the visible framing', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Phone camera layout');
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#d42e20';
+      ctx.fillRect(0, 0, 640, 480);
+      const stream = canvas.captureStream(12);
+      requestAnimationFrame(() => ctx.fillRect(0, 0, 640, 480));
+      return stream;
+    };
+  });
+  await page.goto(`${app}#settings`);
+  for (const name of ['Remove backgrounds', 'Suggest categories & tags']) {
+    const toggle = page.getByRole('checkbox', { name });
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+  }
+  await page.goto(`${app}#overview?panel=camera`);
+  const shutter = page.getByRole('button', { name: 'Take photo', exact: true });
+  await expect(shutter).toBeEnabled();
+  for (const [width, height] of [[844, 390], [320, 568], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const preview = await page.locator('video').boundingBox();
+    const button = await shutter.boundingBox();
+    expect(preview.width).toBeGreaterThanOrEqual(width - 2);
+    expect(preview.height).toBeGreaterThan(height * .65);
+    expect(Math.abs(preview.x + preview.width / 2 - width / 2)).toBeLessThan(2);
+    expect(Math.abs(button.x + button.width / 2 - width / 2)).toBeLessThan(2);
+    expect(button.y + button.height).toBeLessThanOrEqual(height);
+  }
+  const preview = await page.locator('video').boundingBox();
+  await shutter.click();
+  await page.getByRole('button', { name: 'Done · 1' }).click();
+  await expect(page.getByRole('heading', { name: 'New pieces.' })).toBeVisible();
+  const saved = page.locator('.ca-import-photo img');
+  await expect(saved).toBeVisible();
+  await expect.poll(() => saved.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  const ratio = await saved.evaluate(img => img.naturalWidth / img.naturalHeight);
+  expect(ratio).toBeCloseTo(preview.width / preview.height, 2);
+});
